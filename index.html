@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>키보 인자 도감</title>
+<meta name="claude:search" content="아주르 프로밀리아 키보 인자(옵션)를 한 페이지에 모은 도감입니다. 화력·격파·보조·회복 역할군별로 뜰 수 있는 선천·반짝 인자와 공용 인자를 1성·2성·3성 수치로 비교하고 검색할 수 있습니다. 별빛 남색 머리띠 아래 등급 색으로 구분된 카드 목록 형태의 게임 공략 위키 같은 페이지입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference for a player, calm and cool
+   IDEA a jeweller's tray of cut sapphires: each factor a polished gem card, grades as stone tiers
+   PICTURE the filterable codex itself, under a faceted sapphire band with star glints
+   COLOUR cool azure throughout: ice-blue ground, sapphire ink and band, aquamarine/sapphire/diamond tiers, roles as ruby/topaz/sapphire/emerald
+   TYPE Gowun Batang 700 + Noto Sans KR
+   LAYOUT title band, sticky filter bar, card list; one column on phone */
+:root{color-scheme:light dark;--bg:light-dark(#eef4ff,#070d22);--bg2:light-dark(#dfeaff,#0c1838);--card:light-dark(#ffffffd9,#101c40d9);--ink:light-dark(#0f1e46,#e4ecff);--mute:light-dark(#4b5d8a,#93a6d6);--line:light-dark(#c9d8f5,#22345f);--night:#0a1a4f;--g1:#2ab3e6;--g2:#4f63ff;--g3:#b8c7ff;--gt:light-dark(#3346c8,#cfd9ff);--fire:#e0446a;--brk:#d9932b;--sup:#2f6fed;--heal:#16a37f;--gray:#7f8bab}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 420px) var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Gowun Batang",serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:relative;background:linear-gradient(120deg,#071237,#0f2a8a 55%,#1b5fd6);color:#eef4ff;overflow:hidden}
+.top svg{position:absolute;inset:0;width:100%;height:100%}
+.top .wrap{position:relative;padding-block:clamp(28px,4vw,52px) 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:10px 0 0;color:#c6d0f0;max-width:58ch}
+.tiers{display:flex;gap:8px;flex-wrap:wrap}
+.tier{border:1px solid #bcd4ff55;border-radius:12px;padding:8px 12px;text-align:center;min-width:72px;background:linear-gradient(145deg,#ffffff2a,#ffffff08 55%,#7fb2ff1f);box-shadow:inset 0 1px 0 #ffffff40}
+.tier b{display:block;font-size:22px;line-height:1.1}
+.tier span{font-size:13px;color:#c6d0f0}
+@media(max-width:700px){.top .wrap{grid-template-columns:1fr}}
+</style>
+<header class="top">
+<svg id="sky" aria-hidden="true"></svg>
+<div class="wrap">
+<div>
+<h1>키보 인자 도감</h1>
+<p>역할군(화력·격파·보조·회복)마다 뜰 수 있는 인자와 모든 키보 공용 인자를 1성·2성·3성 수치로 정리했어요.</p>
+</div>
+<div class="tiers" id="tiers"></div>
+</div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{padding-block:10px;display:grid;gap:8px}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;height:40px;font:500 15px "Noto Sans KR",sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tab i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--gray))}
+.tab[aria-pressed=true]{background:linear-gradient(145deg,#2f6fed,#1a2f9e);color:#fff;border-color:#6f9bff;box-shadow:inset 0 1px 0 #ffffff55,0 2px 8px #2f6fed40}
+.tab[aria-pressed=true] i{box-shadow:0 0 0 2px #fff}
+.tab:focus-visible,.g:focus-visible,#q:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#q{flex:1 1 220px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px "Noto Sans KR",sans-serif;padding:0 12px}
+.gs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.g{border:0;background:none;color:var(--ink);height:44px;padding:0 14px;font:500 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.g[aria-pressed=true]{background:linear-gradient(145deg,color-mix(in srgb,var(--gc) 70%,#fff),color-mix(in srgb,var(--gc) 80%,#0a1a4f));color:#fff;text-shadow:0 1px 1px #0a1a4f88}
+.cnt{color:var(--mute);font-size:14px;white-space:nowrap}
+</style>
+<nav class="bar" aria-label="필터">
+<div class="wrap">
+<div class="row" id="tabs"></div>
+<div class="ctl">
+<input id="q" type="search" placeholder="인자 이름이나 효과 검색 (예: 치확, 초강, 비범)" autocomplete="off">
+<div class="gs" id="gs" role="group" aria-label="강조할 등급"></div>
+<span class="cnt" id="cnt"></span>
+</div>
+</div>
+</nav>
+
+<style>
+main .wrap{padding-block:20px 40px}
+.intro{color:var(--mute);margin:0 0 14px;font-size:15px}
+.sec{margin:22px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec h2{font-size:24px}
+.sec small{color:var(--mute);font-size:14px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+.c{position:relative;background:linear-gradient(150deg,color-mix(in srgb,#7fb2ff 14%,var(--card)),var(--card) 45%,color-mix(in srgb,#2f6fed 8%,var(--card)));border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;box-shadow:inset 0 1px 0 light-dark(#fff,#ffffff1a),0 1px 2px #0a1a4f14;transition:border-color .2s,box-shadow .2s}
+.c:hover{border-color:#6f9bff;box-shadow:inset 0 1px 0 light-dark(#fff,#ffffff1a),0 4px 16px #2f6fed26}
+.ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ch h3{margin:0;font-size:18px;font-weight:700}
+.sum{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--g1) 12%,transparent);color:light-dark(#1d4ed8,#9cc0ff)}
+.rl{font-size:13px;padding:2px 8px;border-radius:999px;color:#fff;background:var(--c)}
+.v3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.v{border-radius:8px;padding:6px 8px;font-size:14px;border:1px solid var(--line)}
+.v b{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.v.on{border-color:var(--gc);background:linear-gradient(145deg,color-mix(in srgb,var(--gc) 22%,transparent),color-mix(in srgb,var(--gc) 6%,transparent));font-weight:700;box-shadow:inset 0 1px 0 light-dark(#ffffffaa,#ffffff22)}
+.eff{font-size:15px}
+.note{font-size:13px;color:var(--mute)}
+.shine{border-color:#8fb0ff;background:linear-gradient(135deg,color-mix(in srgb,#9fd8ff 26%,var(--card)),var(--card) 40%,color-mix(in srgb,#b9a8ff 20%,var(--card)) 75%,color-mix(in srgb,#7fe3ff 18%,var(--card)))}
+.shine h3::after{content:" ✦";color:#5fb8ff}
+.neg{opacity:.85}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+</style>
+<main>
+<div class="wrap">
+<p class="intro" id="intro"></p>
+<div id="out"></div>
+</div>
+</main>
+
+<style>
+.ref{border-top:1px solid var(--line)}
+.ref .wrap{padding-block:28px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.ref h2{font-size:22px;margin-bottom:8px}
+.ref p,.ref li{font-size:15px}
+.ref ul{padding-left:18px;margin:0}
+.ref a{color:var(--g1)}
+.mt{overflow-x:auto}
+.mt table{border-collapse:collapse;width:100%;font-size:15px}
+.mt th,.mt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;white-space:nowrap}
+.mt th:first-child,.mt td:first-child{text-align:left}
+.mt td.y{color:var(--sup);font-weight:700}
+</style>
+<section class="ref">
+<div class="wrap">
+<div>
+<h2>반짝 인자 역할군표</h2>
+<div class="mt"><table id="mt"></table></div>
+<p class="note">키보 1마리당 반짝 인자는 1개만. 같은 인자라도 서폿 키보와 딜러 키보의 부여 확률이 달라요(넥슨 확률표 기준).</p>
+</div>
+<div>
+<h2>약어와 참고</h2>
+<ul>
+<li>치확 치명타율 · 치피 치명타 피해 · 공/방/체 공격력/방어력/HP</li>
+<li>초강 초월 강도 · 초치확 초월 치명타율 · 쿨감 쿨타임 효율</li>
+<li>받피감 받는 피해 감소 · ○속 ○ 속성 피해 · 특수스킬 키보 특수 스킬</li>
+<li>1성 일반(파랑) · 2성 우수(보라) · 3성 희귀(금색) · 그 위에 반짝</li>
+<li>에너지 효율은 얻는 양에 배율, 회복 속도는 시간당 차는 속도로 추정(공식 설명 없음). 둘 다 키보 대전 미적용.</li>
+</ul>
+<p class="note">출처: 아카라이브 아주르 프로밀리아 채널 <a href="https://arca.live/b/azurpromilia/190578041">키보 스킬·공용 인자 도감</a>, <a href="https://arca.live/b/azurpromilia/191239093">인자도감 업데이트</a>, <a href="https://arca.live/b/azurpromilia/190702995">반짝 인자 정리</a>, <a href="https://azurpromilia.nexon.com/support/probability/3587098">넥슨 확률 정보</a>. 클라이언트 데이터 기반이라 실제 게임 표기와 다를 수 있어요.</p>
+</div>
+</div>
+</section>
+
+<script>
+{
+const R={fire:['화력','--fire'],break:['격파','--brk'],support:['보조','--sup'],heal:['회복','--heal']};
+const RN={화력:'fire',격파:'break',보조:'support',회복:'heal'};
+// 공용: 이름, 요약, 1성, 2성, 3성, 조건
+const COMMON=[
+['민첩','치확%','치확 +6.7%','치확 +10%','치확 +13.4%',''],
+['대담','치피%','치피 +10%','치피 +20%','치피 +30%','부여 대상 미확인'],
+['승부욕','공 pt','공 +100','공 +200','공 +300',''],
+['투사','공%','공 +7.1%','공 +10.7%','공 +14.3%','부여 대상 미확인'],
+['굳건','공% 체%','공 +4% · 체 +1%','공 +6% · 체 +1.5%','공 +8% · 체 +2%','부여 대상 미확인'],
+['용맹','공% 치확% 치피%','각 +1.2%','각 +1.8%','각 +2.4%',''],
+['예리','치확% 치피%','치확 +3% · 치피 +8.3%','치확 +4.5% · 치피 +12.5%','치확 +6% · 치피 +16.6%',''],
+['당당','공% 치피%','공 +3% · 치피 +8.8%','공 +4.5% · 치피 +13.2%','공 +6% · 치피 +17.5%',''],
+['호전','치피% 체%','치피 +8% · 체 +1.2%','치피 +12% · 체 +1.7%','치피 +16% · 체 +2.3%',''],
+['자상','공% 방%','공 +3.6% · 방 +2.5%','공 +5.4% · 방 +3.8%','공 +7.2% · 방 +5%',''],
+['건장','공 pt 체 pt','공 +75 · 체 +200','공 +110 · 체 +300','공 +150 · 체 +400',''],
+['고집','공 pt 방 pt','공 +75 · 방 +20','공 +110 · 방 +30','공 +150 · 방 +40',''],
+['집념','초강 pt','초강 +100','초강 +200','초강 +300',''],
+['통찰력','초강 pt 치확%','초강 +100 · 치확 +3%','초강 +200 · 치확 +4.5%','초강 +300 · 치확 +6%',''],
+['성실','초치확% 공%','초치확 +2.5% · 공 +3.6%','초치확 +3.7% · 공 +5.4%','초치확 +5% · 공 +7.2%',''],
+['유순','초치확%','초치확 +5%','초치확 +7.5%','초치확 +10%','부여 대상 미확인'],
+['영민','키보 쿨감%','쿨감 +8.4%','쿨감 +12.6%','쿨감 +16.8%',''],
+['두근두근','에너지 회복속도%','+8.4%','+12.6%','+16.8%','부여 대상 미확인 · 키보 대전 미적용'],
+['느긋','에너지 효율% 체%','에너지 +4% · 체 +1.1%','에너지 +6% · 체 +1.7%','에너지 +8% · 체 +2.3%','에너지는 키보 대전 미적용'],
+['친근','치유%','치유 +10%','치유 +15%','치유 +20%',''],
+['진중','방 pt','방 +50','방 +75','방 +100',''],
+['실천자','방%','방 +5%','방 +7.5%','방 +10%','부여 대상 미확인'],
+['신중','받피감%','받피 -4.2%','받피 -6.3%','받피 -8.4%',''],
+['순박','체 pt','체 +500','체 +750','체 +1000',''],
+['끈기','체%','체 +2.3%','체 +3.4%','체 +4.5%',''],
+['열정','불속%','+10%','+15%','+20%','불 속성 키보만'],
+['온화','물속%','+10%','+15%','+20%','물 속성 키보만'],
+['튼튼','나무속%','+10%','+15%','+20%','나무 속성 키보만'],
+['쾌활','번개속%','+10%','+15%','+20%','번개 속성 키보만'],
+['호탕','바람속%','+10%','+15%','+20%','바람 속성 키보만'],
+['차분','얼음속%','+10%','+15%','+20%','얼음 속성 키보만'],
+['침착','땅속%','+10%','+15%','+20%','땅 속성 키보만'],
+['정직','빛속%','+10%','+15%','+20%','빛 속성 키보만'],
+['도도','어둠속%','+10%','+15%','+20%','어둠 속성 키보만']];
+// 선천: 역할군, 이름, 요약, 1성, 2성, 3성, 가진 키보(종 수)
+const INNATE=[
+['화력','의욕','피해 후 공% 누적','공 +0.4% (최대 8%)','+0.6% (최대 12%)','+0.8% (최대 16%)','화력 9'],
+['화력','유쾌','브레이크 시 초월피해%','초월피해 +50%','+75%','+100%','화력 9'],
+['화력','전념','각인 획득 시 초강%','초강 +15.6% (15초)','+23.4%','+31.2%','화력 5'],
+['화력','매서움','특수스킬 시 공%','공 +10% (8초)','+15%','+20%','화력 30 · 보조 2'],
+['화력','용감','특수스킬 치확%','치확 +10%','+15%','+20%','화력 24 · 격파 7 · 보조 3'],
+['화력','담력','특수스킬 치확% 치피%','치확 +5% · 치피 +11.3%','치확 +8% · 치피 +17%','치확 +10% · 치피 +22.7%','화력 26 · 격파 7 · 보조 3'],
+['격파','헌신','아군 아머파괴%','아군 아머파괴 +3% (자신 치확 -2%)','+4.5%','+6%','격파 6 · 보조 3'],
+['격파','야무짐','초반 15초 공% 방%','공·방 +5%','각 +7.5%','각 +10%','격파 6~7 · 보조 3'],
+['격파','행동파','10타마다 공%','공 +8.7% (8초)','+13.1%','+17.5%','격파 6 · 보조 1~2'],
+['격파','착실','10초마다 공% 방%','공·방 +5% (5초)','각 +7.5%','각 +10%','격파 6 · 보조 1~2'],
+['보조','분위기 메이커','시작 시 아군 치확%','아군 치확 +3% (10초)','+4%','+5%','보조 23 · 화력 6 · 회복 1'],
+['보조','명랑','아군 공% 치확% 치피%','공 1% · 치확 1% · 치피 1.5%','공 2% · 치확 1.5% · 치피 2%','공 2% · 치확 2% · 치피 3%','보조 17~23 · 회복 1'],
+['보조','협조','아군 초강% 누적','아군 초강 +2% (최대 6%)','+3% (최대 9%)','+4% (최대 12%)','보조 10'],
+['보조','응원','아군 초강% 초치확%','초강 +3% · 초치확 +2%','초강 +4% · 초치확 +4%','초강 +5% · 초치확 +6%','보조 10~14'],
+['보조','검소','특수스킬 시 에너지','에너지 한도 0.6%','0.9%','1.2%','보조 17 · 화력 7'],
+['보조','여유','20초마다 에너지','에너지 4pt','6pt','8pt','보조 15 · 화력 2'],
+['회복','상냥','특수스킬 치유%','치유 +10%','+15%','+20%','회복 5 · 보조 1'],
+['회복','박애','특수스킬 시 아군 HP 회복','최대 HP 1%','1.5%','2%','회복 5 · 보조 1'],
+['회복','강인','아군 받는 치유%','+1.6%','+2.5%','+3.2%','회복 11 · 화력 3 · 보조 1'],
+['회복','불굴의 마음','저체력 치유%','HP 50% 미만 치유 +20%','+30%','+40%','회복 11 · 화력 3 · 보조 1'],
+['회복','이성','저체력 시 아군 회복 1회','최대 HP 3.3%','4.9%','6.6%','구름이(회복) · 에어볼(보조)'],
+['회복','인내','스킬마다 치유% 누적','치유 +2.6% (5중첩)','+4%','+5.3%','구름이(회복) · 에어볼(보조)']];
+// 반짝: 이름, 요약, 효과, 역할군
+const SHINE=[
+['비범','체% 치확% 초강 pt','HP +3%, 치확 +8%, 초강 +300pt','화력 격파 보조 회복'],
+['만능','속성피해% 받피감%','주는 모든 속성 피해 +12.5%, 받는 피해 -12.5%','화력 격파'],
+['치밀','방관%','방어 관통 +21%','화력 격파'],
+['기발한 생각','공% 쿨 초기화','공 +11%, 특수스킬 시 100% 확률로 키보 스킬 쿨 초기화','화력 회복'],
+['천하장사','공% 초강 pt','공 +10%, 초강 +170pt','화력 회복'],
+['행운','확률 초강% 치피%','스킬 시 30% 확률로 초강·치피 +30% (10초)','화력 보조'],
+['단호','쿨감% 에너지 효율%','쿨감 +10%, 에너지 효율 +11% (키보 대전 미적용)','격파 보조 회복'],
+['영리한 두뇌','적 받는 피해%','피해를 주면 적이 받는 모든 속성 피해 +15% (10초)','격파 보조'],
+['조바심','쿨감%','스킬 쿨타임 효율 +21%','격파 보조'],
+['활력 가득','지속 HP 회복','8초마다 자신과 장착 캐릭터 최대 HP 4% 회복','회복']];
+// 키보 고유 선천(3성 전용): 이름, 요약, 효과, 키보, 역할군
+const UNIQUE=[
+['과열','불속% 치피%','불 속성 피해 +10%, 치피 +15%','이글용 · 치용이 · 활화룡','화력'],
+['자유분방','바람속% (장착 캐릭 포함)','자신과 장착 캐릭터 바람 속성 피해 +20%','라이폰 · 부리폰 · 윙그리폰','화력'],
+['기회 엿보기','지속피해 대상 피해%','지속 피해 걸린 적에게 피해 +20%','나이트윙 · 나이트폴 · 섀도우뱃 · 섀도우윙','화력'],
+['거침없는 기세','방관%','방어 관통 +17%','레피디릭 · 버터 플로트 · 팬텀플라이 · 플로톤','화력'],
+['불굴의 투지','저체력 공%','HP 50% 미만 공 +28.5%','아이언 리자드 · 트리자드 · 프레이자드','화력'],
+['고결한 빛','피해% 속성피해%','주는 피해 +12%, 모든 속성 피해 +12%','쿠쿠 · 쿠쿠르 · 쿠쿠르케','화력'],
+['폭뢰의 전령','번개 각인 시 공%','번개 각인 획득 시 공 +13.5% (16초)','전기당 · 체인맨티스','화력'],
+['귀염둥이','특수스킬 치확% 누적','특수스킬 시 치확 +3.8% (30초, 5중첩)','벨벳','화력'],
+['맑은 샘물','물속%','물 속성 피해 +20%','리뇽 · 엘뇽 · 엘리뇽','격파'],
+['절대적 파괴','아머파괴% 누적','타격마다 아머파괴 효율 +3% (10초, 5중첩)','눈솜솜 · 번시클 · 소르베','격파'],
+['뜨거운 햇살','아군 불속% 치확% 공%','아군 전원 불 속성 피해·치확·공 각 +5%','몽화미호 · 비단 여우 · 이슬 여우','보조'],
+['별빛의 이끌림','에너지 회복속도%','특수스킬 시 에너지 회복 속도 +19% (16초)','네뷸라 이온','보조'],
+['낙천주의','피해% (방 감소)','방 -4.2%, 주는 피해 +25%','보송 브리니','보조'],
+['자연 친화','방%','방어력 +10%','아마르티아','보조'],
+['초전도체','초강 pt 받피감','초강 +110pt, 받는 나무·번개 피해 -10%','제이드래곤','보조'],
+['자애로운 마음','아군 받는 치유%','아군 전원 받는 치유 효과 +20%','크리샤','회복']];
+// 회색·미확인: 구분, 이름, 효과
+const MINUS=[
+['회색','마음의 그늘','피해 후 모든 속성 피해 -0.5% (최대 -2.5%)'],['회색','평화주의','HP 최대일 때 치확 -1.7%'],['회색','저돌적','전투 진입 후 방 -45pt (15초)'],['회색','충동','방 -45pt (전투 진입형·상시형 2종)'],['회색','과잉 대처','특수스킬 시 공 -1.5% (8초)'],['회색','후유증','특수스킬 시 피해 -2.5% (8초)'],['회색','탈진','특수스킬 시 치확 -1.7% (8초)'],['회색','절전 모드','적 처치 시 모든 속성 피해 -2.5%'],['회색','공포','공 -1.5%'],['회색','큰소리치기','모든 속성 피해 -2.5%'],['회색','무모함','방 -45pt'],
+['미확인','모험가','HP 100%일 때 방 -75pt, 모든 속성 피해 +40%'],['미확인','장난꾸러기','10초마다 적에게 방 -480 / 공 -260 / 받는 피해 +10% 중 하나'],['미확인','정면승부','보스 대상 아머파괴 효율 +52% (데이터 불일치)'],['미확인','영향력','아군 키보 쿨감 +10%, 특수스킬 피해 +20%'],['미확인','뛰어난 안목','아군 키보 치확 +8%, 치피 +20%'],['미확인','육감','아군 키보 속성 피해 +12%, 받는 피해 -5.5%'],['미확인','리더십','아군 키보 공 +9%, 피해 +12.5%'],['미확인','승부사','보스에게 주는 피해 +25%'],['미확인','야성','특수스킬 피해 +37.5%, 시전 시 현재 HP 4% 소모'],['미확인','행운별','특수스킬 시 초강 +59pt (데이터 불일치)'],['미확인','견실','특수스킬 피해 -7.5%, 아머파괴 효율 +250% (데이터 불일치)'],['미확인','신속 정확','공 +9%, 쿨감 +10%'],['미확인','정신 집중','이동속도 -20%, 치확 +17%'],['미확인','투혼','스킬 시 장착 캐릭터 치피 +10% (5중첩)']];
+const TABS=[['all','전체',''],['common','공용','--g1'],['fire','화력','--fire'],['break','격파','--brk'],['support','보조','--sup'],['heal','회복','--heal'],['shine','반짝','--g3'],['unique','키보 고유',''],['minus','회색·미확인','--gray']];
+const G=[['1성','--g1'],['2성','--g2'],['3성','--g3']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tab='all',grade=2,q='';
+try{grade=+(localStorage.getItem('kibo-grade')??2)}catch(e){}
+const roleChip=r=>`<span class="rl" style="--c:var(${R[RN[r]][1]})">${esc(r)}</span>`;
+const vals=(a)=>`<div class="v3">${a.map((v,i)=>`<div class="v${i===grade?' on':''}" style="--gc:var(${G[i][1]})"><b>${G[i][0]}</b>${esc(v)}</div>`).join('')}</div>`;
+const cCommon=r=>`<article class="c"><div class="ch"><h3>${esc(r[0])}</h3><span class="sum">${esc(r[1])}</span></div>${vals(r.slice(2,5))}${r[5]?`<div class="note">${esc(r[5])}</div>`:''}</article>`;
+const cInnate=r=>`<article class="c"><div class="ch"><h3>${esc(r[1])}</h3>${roleChip(r[0])}<span class="sum">${esc(r[2])}</span></div>${vals(r.slice(3,6))}<div class="note">선천으로 가진 키보: ${esc(r[6])}</div></article>`;
+const cShine=r=>`<article class="c shine"><div class="ch"><h3>${esc(r[0])}</h3><span class="sum">${esc(r[1])}</span></div><div class="eff">${esc(r[2])}</div><div class="ch">${r[3].split(' ').map(roleChip).join('')}</div></article>`;
+const cUnique=r=>`<article class="c"><div class="ch"><h3>${esc(r[0])}</h3>${roleChip(r[4])}<span class="sum">${esc(r[1])}</span></div><div class="eff">${esc(r[2])}</div><div class="note">${esc(r[3])} · 3성 전용</div></article>`;
+const cMinus=r=>`<article class="c${r[0]==='회색'?' neg':''}"><div class="ch"><h3>${esc(r[1])}</h3><span class="rl" style="--c:var(--gray)">${r[0]==='회색'?'부정':'미확인 반짝'}</span></div><div class="eff">${esc(r[2])}</div></article>`;
+const hit=a=>!q||a.join(' ').toLowerCase().includes(q);
+const block=(title,sub,rows,fn)=>{const f=rows.filter(hit);return f.length?`<div class="sec"><h2>${title}</h2><small>${sub} · ${f.length}개</small></div><div class="list">${f.map(fn).join('')}</div>`:''};
+const INTRO={all:'모든 인자. 등급 버튼으로 강조할 수치를 고르세요.',common:'역할군과 상관없이 모든 키보에 붙을 수 있어요. 속성 피해 인자는 해당 속성 키보만.',shine:'반짝 인자는 1마리당 1개. 역할군마다 뜨는 목록이 달라요.',unique:'특정 키보만 첫 칸에 가지고 나오는 3성 전용 인자예요.',minus:'회색은 마이너스 인자, 미확인은 데이터엔 있지만 실제로 뜨는지 확인 안 된 반짝 인자예요.'};
+function render(){
+const out=document.getElementById('out');let h='',n=0;
+const cnt=(rows)=>rows.filter(hit).length;
+if(R[tab]){const nm=R[tab][0];
+const inn=INNATE.filter(r=>r[0]===nm),sh=SHINE.filter(r=>r[3].includes(nm)),un=UNIQUE.filter(r=>r[4]===nm);
+h=block(nm+' 선천 인자','첫 칸에 붙는 종별 인자',inn,cInnate)+block(nm+' 반짝 인자','이 역할군에서 뜨는 반짝',sh,cShine)+block(nm+' 키보 고유','3성 전용',un,cUnique)+block('공용 인자','모든 역할군 공통',COMMON,cCommon);
+n=cnt(inn)+cnt(sh)+cnt(un)+cnt(COMMON);
+document.getElementById('intro').textContent=nm+' 키보에 뜰 수 있는 인자 전부. 선천·반짝은 역할군 전용, 공용은 누구나.';}
+else{
+const all=tab==='all';
+if(all||tab==='common'){h+=block('공용 인자','모든 역할군 공통',COMMON,cCommon);n+=cnt(COMMON)}
+if(all){h+=block('역할군별 선천 인자','첫 칸에 붙는 종별 인자',INNATE,cInnate);n+=cnt(INNATE)}
+if(all||tab==='shine'){h+=block('반짝 인자','1마리당 1개',SHINE,cShine);n+=cnt(SHINE)}
+if(all||tab==='unique'){h+=block('키보 고유 선천','3성 전용',UNIQUE,cUnique);n+=cnt(UNIQUE)}
+if(all||tab==='minus'){h+=block('회색·미확인','부정 인자와 미확인 반짝',MINUS,cMinus);n+=cnt(MINUS)}
+document.getElementById('intro').textContent=INTRO[tab];}
+out.innerHTML=h||`<p class="empty">“${esc(q)}”에 맞는 인자가 없어요.</p>`;
+document.getElementById('cnt').textContent=n+'개';
+document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+document.querySelectorAll('.g').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===grade));}
+document.getElementById('tabs').innerHTML=TABS.map(t=>`<button class="tab" data-t="${t[0]}" style="${t[2]?`--c:var(${t[2]})`:''}">${t[2]?'<i></i>':''}${t[1]}</button>`).join('');
+document.getElementById('gs').innerHTML=G.map((g,i)=>`<button class="g" data-g="${i}" style="--gc:var(${g[1]})">${g[0]}</button>`).join('');
+document.getElementById('tiers').innerHTML=[['공용',COMMON.length],['선천',INNATE.length],['반짝',SHINE.length],['고유',UNIQUE.length]].map(t=>`<div class="tier"><b>${t[1]}</b><span>${t[0]}</span></div>`).join('');
+document.getElementById('mt').innerHTML='<tr><th>인자</th><th>화력</th><th>격파</th><th>보조</th><th>회복</th></tr>'+SHINE.map(r=>`<tr><td>${esc(r[0])}</td>${['화력','격파','보조','회복'].map(x=>r[3].includes(x)?'<td class="y">●</td>':'<td></td>').join('')}</tr>`).join('');
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.t;location.hash=tab==='all'?'':tab;render()});
+document.getElementById('gs').addEventListener('click',e=>{const b=e.target.closest('.g');if(!b)return;grade=+b.dataset.g;try{localStorage.setItem('kibo-grade',grade)}catch(err){}render()});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+const fromHash=()=>{const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'all';render()};
+window.addEventListener('hashchange',fromHash);
+const sky=document.getElementById('sky');
+const drawSky=()=>{const W=sky.clientWidth,H=sky.clientHeight;let s=7,st='';const rnd=()=>(s=s*16807%2147483647)/2147483647;
+for(let i=0;i<Math.round(W*H/2600);i++){const x=rnd()*W,y=rnd()*H,r=rnd()*1.3+.3;st+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`}
+const cx=W*.6,cy=H*.52,k=Math.min(H*.85,200);
+const gem=`<g transform="translate(${cx} ${cy}) rotate(-12)" opacity=".42"><polygon points="${-k*.5},${-k*.15} ${-k*.25},${-k*.45} ${k*.25},${-k*.45} ${k*.5},${-k*.15} 0,${k*.55}" fill="url(#gf)" stroke="#bfe0ff" stroke-width="1"/><polyline points="${-k*.5},${-k*.15} ${k*.5},${-k*.15}" stroke="#d8ecff" fill="none"/><polyline points="${-k*.25},${-k*.45} ${-k*.12},${-k*.15} 0,${k*.55} ${k*.12},${-k*.15} ${k*.25},${-k*.45}" stroke="#d8ecff" stroke-opacity=".7" fill="none"/><polyline points="${-k*.12},${-k*.15} 0,${-k*.45} ${k*.12},${-k*.15}" stroke="#d8ecff" stroke-opacity=".6" fill="none"/></g>`;
+sky.innerHTML=`<defs><radialGradient id="gl" cx="85%" cy="0%" r="70%"><stop offset="0" stop-color="#6fb6ff" stop-opacity=".5"/><stop offset="1" stop-color="#0a1a4f" stop-opacity="0"/></radialGradient><linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset=".5" stop-color="#3a6cff"/><stop offset="1" stop-color="#14237a"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#gl)"/>${W>1050?gem:''}${st}`};
+const skyObs=new ResizeObserver(drawSky);skyObs.observe(sky);
+fromHash();
+}
+</script>
+</body>
+</html>
