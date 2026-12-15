@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장비 파밍 체크 · 키보 인자 도감</title>
+<meta name="claude:search" content="장비 던전 10곳의 금장 장비 전체 목록에서 필요한 장비를 체크하면, 필요 장비 리스트가 만들어지고 던전마다 유효픽이 몇 개인지 막대로 보여 주는 파밍 도구입니다. 부위, 세트, 속성, 던전으로 걸러 보고 세트 단위로 한 번에 체크할 수 있습니다. 짙은 블루와 크리스털 하늘색의 다이아몬드 톤 화면입니다. 장비 파밍 체크리스트, 던전 드랍표, 유효픽 계산기.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eaf3fd,#071225);--panel:light-dark(#ffffff,#0d1f3d);--ink:light-dark(#0c1c38,#e6f0ff);--mute:light-dark(#5a6f8f,#8ea6c9);
+--line:light-dark(#cfe0f5,#1d355e);--deep:#0b2a5b;--azure:light-dark(#1f6fe0,#4b9bff);--ice:light-dark(#dcecff,#132c52);--cy:#3cc8f5;--gold:light-dark(#b88a2c,#e3c06a);--hi:light-dark(#fff6dc,#2a2610)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+header{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#0a2350 0%,#123f8c 55%,#1d6fd6 100%);padding:clamp(22px,4vw,44px) max(5vw,16px) clamp(20px,3vw,34px)}
+header svg{position:absolute;right:-40px;top:-30px;height:150%;opacity:.9;pointer-events:none}
+header h1{position:relative;margin:0;font-family:"Gowun Batang",serif;letter-spacing:-.02em;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:900}
+header .back{position:relative;display:inline-block;margin-bottom:10px;color:#cfe3ff;font-size:14px;text-decoration:none;border:1px solid #bcd4ff55;border-radius:999px;padding:6px 14px}
+header .back:hover{background:#ffffff1a}
+header p{position:relative;margin:10px 0 0;max-width:60ch;color:#cfe3ff;font-size:15px}
+main{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 48px}
+h2{font-size:20px;margin:0 0 12px;font-weight:900;display:flex;align-items:center;gap:10px}
+h2 i,.dm{display:inline-block;width:12px;height:12px;transform:rotate(45deg);background:linear-gradient(135deg,var(--cy),var(--azure));border-radius:2px;flex:none}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,2.5vw,24px)}
+#res{margin-bottom:18px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 2.6em;align-items:center;gap:10px;padding:6px 8px;border-radius:10px}
+.bar.top{background:var(--hi)}
+.bn b{display:block;font-size:15px}.bn small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.tr{height:16px;background:var(--ice);border-radius:8px;overflow:hidden}
+.tr span{display:block;height:100%;background:linear-gradient(90deg,var(--azure),var(--cy));border-radius:8px;transition:width .25s}
+.bar.top .tr span{background:linear-gradient(90deg,var(--gold),#f3d98a)}
+.bc{font-weight:900;font-size:20px;text-align:right}
+.bar.zero .bc,.bar.zero b{color:var(--mute)}
+.bi{grid-column:2/4;font-size:13px;color:var(--mute);margin-top:-4px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 2.6em}.bn,.bi{grid-column:1/3}.bi{margin-top:0}}
+.empty{color:var(--mute);font-size:15px;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}#need{order:-1}}
+@media(min-width:861px){#need{position:sticky;top:12px}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ctl input,.ctl select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.ctl input{flex:1 1 180px}.ctl select{flex:1 1 140px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--azure);border-color:var(--azure);color:#fff}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--azure);background:transparent;color:var(--azure);cursor:pointer;font-weight:700;font-size:14px}
+.btn.f{background:var(--azure);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 8px;color:var(--mute);font-size:14px}
+.list{display:grid;gap:4px}
+.g{margin:18px 0 2px;font-size:15px;font-weight:700;color:var(--azure);display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+.ft{font-size:13px;font-weight:700;padding:1px 9px;border-radius:10px;background:var(--deep);color:#cfe9ff}
+.sd{font-size:13px;color:var(--mute);margin:0 0 6px 20px;line-height:1.45}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:4px 8px;padding:6px 8px 6px 0;border-radius:10px;border:1px solid transparent;cursor:pointer}
+.it:hover{background:var(--ice)}
+.it.on{background:var(--hi);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.it input{position:absolute;opacity:0;width:1px;height:1px}
+.ck{width:20px;height:20px;justify-self:center;transform:rotate(45deg);border:2px solid var(--azure);border-radius:4px;background:var(--panel);display:grid;place-items:center}
+.it.on .ck{background:linear-gradient(135deg,var(--gold),#f3d98a);border-color:var(--gold)}
+.it.on .ck::after{content:"";width:6px;height:6px;background:#fff;border-radius:1px}
+.it:has(input:focus-visible){outline:3px solid var(--cy)}
+.nm b{font-size:15px}.nm small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--ec,var(--ice));color:var(--et,#fff);white-space:nowrap}
+.tag.n{--ec:var(--ice);--et:var(--mute);font-weight:400}
+.chip[data-e]{border-color:var(--ec);border-width:2px}
+.chip[data-e][aria-pressed=true]{background:var(--ec);border-color:var(--ec);color:var(--et,#fff)}
+.it[data-e]{box-shadow:inset 4px 0 0 var(--ec)}
+#need li[data-e]{border-left:5px solid var(--ec)}
+.eb.n{--ec:var(--ice);--et:var(--mute)}
+.nm .eb{font-size:13px;padding:1px 8px;margin-right:6px}
+.eb{display:inline-block;font-size:12px;font-weight:700;padding:0 7px;border-radius:6px;background:var(--ec);color:var(--et,#fff);margin-right:4px;vertical-align:1px}
+.bi .eb{margin-right:2px}
+#need h2{justify-content:space-between}
+#need ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:min(60vh,560px);overflow:auto}
+#need li{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+#need li small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+#need li button{width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer;font-size:20px}
+#need li button:hover{background:var(--ice);color:var(--ink)}
+.cnt{font-size:14px;font-weight:700;color:#fff;background:var(--azure);border-radius:12px;padding:1px 10px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#st{font-size:13px;color:var(--mute);margin-top:8px}
+.foot{color:var(--mute);font-size:13px;margin-top:18px;line-height:1.6}
+@media(prefers-reduced-motion:reduce){.tr span{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 400 300" aria-hidden="true"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe9ff"/><stop offset="1" stop-color="#3cc8f5"/></linearGradient><linearGradient id="b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa8ff"/><stop offset="1" stop-color="#1a4fb3"/></linearGradient></defs>
+<g opacity=".55"><path d="M250 20 320 110 250 250 180 110Z" fill="url(#b)"/><path d="M250 20 320 110 250 110Z" fill="url(#a)"/><path d="M180 110 250 110 250 250Z" fill="#2a6fe0"/></g>
+<g opacity=".35"><path d="M345 120 385 170 345 245 305 170Z" fill="url(#a)"/><path d="M305 170 345 170 345 245Z" fill="#1d5fc9"/></g>
+<g opacity=".25"><path d="M150 180 175 210 150 260 125 210Z" fill="url(#a)"/></g></svg>
+<a class="back" href="./">← 키보 인자 도감</a>
+<h1>장비 파밍 체크</h1>
+<p>필요한 장비를 체크하면 필요 장비 리스트가 만들어지고, 던전마다 유효픽이 몇 개인지 바로 보여 줍니다.</p>
+</header>
+<main>
+<section id="res"><h2><i></i>던전별 유효픽</h2><div class="bars" id="bars"></div><p class="empty" id="bempty">아래 목록에서 장비를 체크하면 여기에 던전 순위가 나옵니다.</p></section>
+<div class="grid">
+<section id="all">
+<h2><i></i>전체 장비 <span style="font-weight:400;font-size:14px;color:var(--mute)">장비 던전 금장 · 4·5단계 드랍</span></h2>
+<p style="margin:-6px 0 12px;font-size:13px;color:var(--mute)">무기 옵션은 주옵션과 속성 피해 2개, 수치는 최대 강화(15) 기준입니다.</p>
+<div class="ctl"><input id="q" type="search" placeholder="세트·장비 이름 검색" aria-label="장비 이름 검색">
+<select id="fs" aria-label="세트·무기 옵션"></select><select id="fd" aria-label="던전"></select></div>
+<div class="chips" id="fp" role="group" aria-label="부위"></div>
+<div class="chips" id="fe" role="group" aria-label="속성"></div>
+<div class="meta"><span id="shown"></span><span class="row" style="margin:0"><button class="btn" id="allon">보이는 장비 모두 체크</button><button class="btn" id="alloff">보이는 장비 체크 해제</button></span></div>
+<div class="list" id="list"></div>
+</section>
+<section id="need">
+<h2><span style="display:flex;gap:10px;align-items:center"><i></i>필요 장비</span><span class="cnt" id="nc">0</span></h2>
+<ul id="nl"></ul>
+<p class="empty" id="nempty">아직 체크한 장비가 없습니다.</p>
+<div class="row"><button class="btn" id="undo" disabled>되돌리기</button><button class="btn" id="clr">전체 비우기</button><button class="btn f" id="cp">목록 복사</button></div>
+<div id="st">체크는 이 브라우저에 자동 저장됩니다</div>
+</section>
+</div>
+<p class="foot">같은 장신구·무기는 짝이 되는 위기토벌(6단계)에서도 나옵니다(상의·하의 제외). 두 던전에서 나오는 무기는 양쪽 던전에 모두 셉니다. 드랍 목록은 게임 데이터 기준, 한글명은 커뮤니티 공유 시트 기준입니다.</p>
+</main>
+<script>
+{
+const D={"items":[{"n":"용사의 의지","p":"상의","s":"숨겨진 칼날","e":"","d":[0]},{"n":"바람을 가르는 칼날","p":"하의","s":"파쇄의 칼날","e":"","d":[0]},{"n":"순풍의 순시","p":"머리장식","s":"파쇄의 칼날","e":"바람","d":[0]},{"n":"명야의 쇄혼","p":"머리장식","s":"파쇄의 칼날","e":"어둠","d":[0]},{"n":"낙뢰의 심판","p":"머리장식","s":"파쇄의 칼날","e":"번개","d":[0]},{"n":"샛별의 비상","p":"팔장식","s":"숨겨진 칼날","e":"빛","d":[0]},{"n":"흩어진 달빛","p":"팔장식","s":"숨겨진 칼날","e":"어둠","d":[0]},{"n":"작열의 길","p":"팔장식","s":"숨겨진 칼날","e":"불","d":[0]},{"n":"뇌극","p":"무기","s":"초월 강도","e":"번개","d":[0],"x":"초월 강도 +160 · 번개 피해 +18%"},{"n":"광야의 태양","p":"무기","s":"공격력%","e":"불","d":[0,3],"x":"공격력 +15% · 불 피해 +18%"},{"n":"수해의 그늘","p":"상의","s":"자비로운 치유","e":"","d":[1]},{"n":"마음의 메아리","p":"하의","s":"창공의 협주","e":"","d":[1]},{"n":"물새의 지저귐","p":"머리장식","s":"창공의 협주","e":"바람","d":[1]},{"n":"적염의 별","p":"머리장식","s":"창공의 협주","e":"불","d":[1]},{"n":"광휘의 은총","p":"팔장식","s":"자비로운 치유","e":"빛","d":[1]},{"n":"푸른 덩굴의 예찬","p":"팔장식","s":"자비로운 치유","e":"나무","d":[1]},{"n":"끝없는 물결","p":"팔장식","s":"자비로운 치유","e":"물","d":[1]},{"n":"조수의 성서","p":"무기","s":"에너지 회복","e":"물","d":[1,8],"x":"에너지 회복 +15% · 물 피해 +18%"},{"n":"광휘의 균열","p":"무기","s":"에너지 회복","e":"빛","d":[1,5],"x":"에너지 회복 +15% · 빛 피해 +18%"},{"n":"장벽을 가르는 찬가","p":"상의","s":"파쇄의 칼날","e":"","d":[2]},{"n":"용사의 장","p":"하의","s":"숨겨진 칼날","e":"","d":[2]},{"n":"태양의 여정","p":"머리장식","s":"숨겨진 칼날","e":"불","d":[2]},{"n":"피안의 그림자","p":"머리장식","s":"숨겨진 칼날","e":"어둠","d":[2]},{"n":"서광의 강림","p":"머리장식","s":"숨겨진 칼날","e":"빛","d":[2]},{"n":"명야의 상심","p":"팔장식","s":"파쇄의 칼날","e":"어둠","d":[2]},{"n":"천둥의 심판","p":"팔장식","s":"파쇄의 칼날","e":"번개","d":[2]},{"n":"순풍의 여행","p":"팔장식","s":"파쇄의 칼날","e":"바람","d":[2]},{"n":"허공","p":"무기","s":"공격력%","e":"얼음","d":[2],"x":"공격력 +15% · 얼음 피해 +18%"},{"n":"고목의 계시","p":"무기","s":"에너지 회복","e":"나무","d":[2,4],"x":"에너지 회복 +15% · 나무 피해 +18%"},{"n":"별을 도는 바람","p":"상의","s":"별과 달의 소리","e":"","d":[3]},{"n":"빛나는 별의 숨결","p":"하의","s":"재연주의 장","e":"","d":[3]},{"n":"일월의 윤회","p":"머리장식","s":"재연주의 장","e":"빛","d":[3]},{"n":"비취의 숨결","p":"머리장식","s":"재연주의 장","e":"나무","d":[3]},{"n":"녹지의 노래","p":"팔장식","s":"별과 달의 소리","e":"바람","d":[3]},{"n":"빙하의 단절","p":"팔장식","s":"별과 달의 소리","e":"얼음","d":[3]},{"n":"번갯깃 질주","p":"팔장식","s":"별과 달의 소리","e":"번개","d":[3]},{"n":"자연의 절단","p":"무기","s":"공격력%","e":"땅","d":[3],"x":"공격력 +15% · 땅 피해 +18%"},{"n":"전장의 바람","p":"상의","s":"방랑의 칼날","e":"","d":[4]},{"n":"규율의 음","p":"하의","s":"돌격의 패기","e":"","d":[4]},{"n":"서리꽃","p":"머리장식","s":"돌격의 패기","e":"얼음","d":[4]},{"n":"창공의 화염","p":"머리장식","s":"돌격의 패기","e":"불","d":[4]},{"n":"빛의 송가","p":"머리장식","s":"돌격의 패기","e":"빛","d":[4]},{"n":"숲과 바람의 맹약","p":"머리장식","s":"돌격의 패기","e":"바람","d":[4]},{"n":"부서진 별","p":"팔장식","s":"돌격의 패기","e":"번개","d":[4]},{"n":"용맹한 수호","p":"팔장식","s":"돌격의 패기","e":"무속성","d":[4]},{"n":"천격의 파도","p":"팔장식","s":"방랑의 칼날","e":"물","d":[4]},{"n":"반석의 흔적","p":"팔장식","s":"방랑의 칼날","e":"땅","d":[4]},{"n":"조수의 소리","p":"무기","s":"공격력%","e":"물","d":[4],"x":"공격력 +15% · 물 피해 +18%"},{"n":"전투 의지","p":"상의","s":"고양된 순례","e":"","d":[5]},{"n":"하늘의 합주","p":"하의","s":"틈새의 그림자","e":"","d":[5]},{"n":"그을린 험로","p":"머리장식","s":"틈새의 그림자","e":"불","d":[5]},{"n":"깊은 달의 인장","p":"머리장식","s":"틈새의 그림자","e":"땅","d":[5]},{"n":"심연의 매장","p":"머리장식","s":"틈새의 그림자","e":"물","d":[5]},{"n":"태양을 울리는 벼락","p":"팔장식","s":"고양된 순례","e":"번개","d":[5]},{"n":"밤에 뜨는 달","p":"팔장식","s":"고양된 순례","e":"어둠","d":[5]},{"n":"산의 뼈","p":"팔장식","s":"고양된 순례","e":"땅","d":[5]},{"n":"풍운의 노래","p":"무기","s":"공격력%","e":"바람","d":[5],"x":"공격력 +15% · 바람 피해 +18%"},{"n":"성운의 공명","p":"상의","s":"창공의 협주","e":"","d":[6]},{"n":"아침 이슬의 유희","p":"하의","s":"자비로운 치유","e":"","d":[6]},{"n":"광휘의 메아리","p":"머리장식","s":"자비로운 치유","e":"빛","d":[6]},{"n":"수해의 계약","p":"머리장식","s":"자비로운 치유","e":"나무","d":[6]},{"n":"샘물의 선물","p":"머리장식","s":"자비로운 치유","e":"물","d":[6]},{"n":"유리구름","p":"팔장식","s":"창공의 협주","e":"바람","d":[6]},{"n":"불꽃의 개화","p":"팔장식","s":"창공의 협주","e":"불","d":[6]},{"n":"흠 없는 중검","p":"무기","s":"에너지 회복","e":"무속성","d":[6],"x":"에너지 회복 +15% · 무속성 피해 +18%"},{"n":"절단의 벼락","p":"무기","s":"에너지 회복","e":"번개","d":[6],"x":"에너지 회복 +15% · 번개 피해 +18%"},{"n":"순환하는 별의 숨결","p":"상의","s":"재연주의 장","e":"","d":[7]},{"n":"조율의 신발","p":"하의","s":"별과 달의 소리","e":"","d":[7]},{"n":"숲의 속삭임","p":"머리장식","s":"별과 달의 소리","e":"바람","d":[7]},{"n":"서리달 비녀","p":"머리장식","s":"별과 달의 소리","e":"얼음","d":[7]},{"n":"번개 사냥꾼","p":"머리장식","s":"별과 달의 소리","e":"번개","d":[7]},{"n":"은하의 물결","p":"팔장식","s":"재연주의 장","e":"빛","d":[7]},{"n":"푸른 생명력","p":"팔장식","s":"재연주의 장","e":"나무","d":[7]},{"n":"영원한 서리","p":"무기","s":"초월 강도","e":"얼음","d":[7],"x":"초월 강도 +160 · 얼음 피해 +18%"},{"n":"불멸의 불꽃","p":"무기","s":"에너지 회복","e":"불","d":[7],"x":"에너지 회복 +15% · 불 피해 +18%"},{"n":"하늘의 결의","p":"상의","s":"틈새의 그림자","e":"","d":[8]},{"n":"개선의 소리","p":"하의","s":"고양된 순례","e":"","d":[8]},{"n":"돌의 심장","p":"머리장식","s":"고양된 순례","e":"땅","d":[8]},{"n":"밤에 피어난 꽃","p":"머리장식","s":"고양된 순례","e":"어둠","d":[8]},{"n":"구천의 뇌성","p":"머리장식","s":"고양된 순례","e":"번개","d":[8]},{"n":"가라앉은 절벽","p":"팔장식","s":"틈새의 그림자","e":"물","d":[8]},{"n":"차가운 일조","p":"팔장식","s":"틈새의 그림자","e":"땅","d":[8]},{"n":"붉은 잔재","p":"팔장식","s":"틈새의 그림자","e":"불","d":[8]},{"n":"무광의 속삭임","p":"무기","s":"초월 강도","e":"어둠","d":[8],"x":"초월 강도 +160 · 어둠 피해 +18%"},{"n":"규율의 시","p":"상의","s":"돌격의 패기","e":"","d":[9]},{"n":"전의의 흔적","p":"하의","s":"방랑의 칼날","e":"","d":[9]},{"n":"산악의 인장","p":"머리장식","s":"방랑의 칼날","e":"땅","d":[9]},{"n":"격렬한 파도","p":"머리장식","s":"방랑의 칼날","e":"물","d":[9]},{"n":"날카로운 마음","p":"머리장식","s":"돌격의 패기","e":"무속성","d":[9]},{"n":"균열","p":"머리장식","s":"돌격의 패기","e":"번개","d":[9]},{"n":"숲의 기원","p":"팔장식","s":"돌격의 패기","e":"바람","d":[9]},{"n":"빛의 기도","p":"팔장식","s":"돌격의 패기","e":"빛","d":[9]},{"n":"천궁의 작열","p":"팔장식","s":"돌격의 패기","e":"불","d":[9]},{"n":"잔설의 결정","p":"팔장식","s":"돌격의 패기","e":"얼음","d":[9]},{"n":"흑야의 꽃","p":"무기","s":"공격력%","e":"어둠","d":[9],"x":"공격력 +15% · 어둠 피해 +18%"},{"n":"새벽을 여는 빛","p":"무기","s":"공격력%","e":"빛","d":[9],"x":"공격력 +15% · 빛 피해 +18%"}],"dun":[["벽력의 호위","외곽 소탕"],["열염의 가호","막으려고 했어"],["상록의 비호","허브 채집"],["급류의 방어","새도우 블레이즈 못됐어"],["구릉의 변방","소란은 금물이다"],["강풍의 수호","나비로 몸풀기"],["거암의 방패","해초 좀 뜯으려고 했더니"],["혹한의 장막","햇살 낭비"],["일월의 수호","뜨겁지만 먹고 싶어"],["불길의 방어","다시 돌아온 녀석"]]};
+const IT=D.items,DUN=D.dun;
+const PARTS=['무기','상의','하의','머리장식','팔장식'];
+const ELS=['불','물','나무','바람','번개','얼음','땅','빛','어둠','무속성'];
+const SETS=['파쇄의 칼날','숨겨진 칼날','창공의 협주','자비로운 치유','별과 달의 소리','재연주의 장','고양된 순례','틈새의 그림자','돌격의 패기','방랑의 칼날'];
+const SD={"파쇄의 칼날": [["아머 파괴", "파티 피해 증가"], "2세트 아머 파괴 효율 +15% · 4세트 평타·강공 시 파티 피해 +2.5% (6중첩)"], "숨겨진 칼날": [["크리티컬"], "2세트 치명타율 +8% · 4세트 치명타 시 치명타 피해 +3.5% (10중첩)"], "창공의 협주": [["초월 강도", "각인 소모 초월 피해"], "2세트 초월 강도 +120 · 4세트 각인 소모 시 초월 피해 +8% (3중첩)"], "자비로운 치유": [["힐러", "공격력 버프"], "2세트 치료 보너스 +20% · 4세트 치료받은 아군 공격력 +15%"], "별과 달의 소리": [["초월 치명", "초월 강도", "방어 관통"], "2세트 초월 치명률 +8% · 4세트 교체 입장 시 초월 강도 +16%, 초월 피해 시 방어 관통 +8%"], "재연주의 장": [["에너지 회복", "파티 궁 충전"], "2세트 에너지 회복 +10% · 4세트 스킬 시 파티 궁 에너지 회복 속도 +20%"], "고양된 순례": [["공격력"], "2세트 공격력 +10% · 4세트 교체 입장 시 공격력 +12%, 아머 파괴된 적 명중 시 공격력 +8%"], "틈새의 그림자": [["아머 파괴", "아머파괴 취약"], "2세트 아머 파괴 효율 +15% · 4세트 스킬·강공 명중 시 적 아머 파괴 취약성 +35%"], "돌격의 패기": [["초월 강도", "파티 초월 피해"], "2세트 초월 강도 +120 · 4세트 궁 시 파티 초월 피해 +20%"], "방랑의 칼날": [["공격력", "파티 모속피"], "2세트 공격력 +10% · 4세트 스킬 시 파티 모든 속성 피해 +25%"]};
+const OPTS=[...new Set(IT.filter(i=>i.p==='무기').map(i=>i.s))];
+const EC={'불':['#e04a33'],'물':['#2b78e4'],'나무':['#3c9a4f'],'바람':['#1fae9a'],'번개':['#8b55e0'],'얼음':['#6cc6ee','#08324a'],'땅':['#a8722f'],'빛':['#f0c43c','#3a2c00'],'어둠':['#4b3d7a'],'무속성':['#8a94a6']};
+const ev=e=>EC[e]?` data-e="${e}" style="--ec:${EC[e][0]};--et:${EC[e][1]||'#fff'}"`:'';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='azur-gear-farm-v1';
+let sel=new Set(),prev=null,fP=new Set(),fE=new Set();
+try{const s=JSON.parse(localStorage.getItem(KEY)||'[]');s.forEach(n=>IT.some(i=>i.n===n)&&sel.add(n))}catch(e){}
+const $=id=>document.getElementById(id);
+$('fs').innerHTML='<option value="">세트·무기 옵션 전체</option><optgroup label="세트">'+SETS.map(s=>`<option>${esc(s)}</option>`).join('')+'</optgroup><optgroup label="무기 옵션">'+OPTS.map(s=>`<option>${esc(s)}</option>`).join('')+'</optgroup>';
+$('fd').innerHTML='<option value="">던전 전체</option>'+DUN.map((d,i)=>`<option value="${i}">${esc(d[0])}</option>`).join('');
+$('fp').innerHTML=PARTS.map(p=>`<button class="chip" aria-pressed="false" data-p="${p}">${p}</button>`).join('');
+$('fe').innerHTML=ELS.map(p=>`<button class="chip" aria-pressed="false"${ev(p)}>${p}</button>`).join('');
+const W=i=>i.p==='무기';const lab=i=>W(i)?i.n:`${i.s} ${i.p}`;const grp=i=>W(i)?'무기':i.s;
+const order=(a,b)=>(W(b)-W(a))||(SETS.indexOf(a.s)+1||99)-(SETS.indexOf(b.s)+1||99)||PARTS.indexOf(a.p)-PARTS.indexOf(b.p)||a.s.localeCompare(b.s)||ELS.indexOf(a.e)-ELS.indexOf(b.e)||a.n.localeCompare(b.n);
+IT.sort(order);
+const dn=i=>i.d.map(x=>DUN[x][0]).join(' · ');
+function vis(){const q=$('q').value.trim(),s=$('fs').value,d=$('fd').value;
+ return IT.filter(i=>(!q||i.n.includes(q)||i.s.includes(q))&&(!s||i.s===s)&&(d===''||i.d.includes(+d))&&(!fP.size||fP.has(i.p))&&(!fE.size||fE.has(i.e)))}
+function list(){const v=vis();$('shown').textContent=`${v.length}개 표시 · ${v.filter(i=>sel.has(i.n)).length}개 체크됨`;
+ let h='',g='';v.forEach(i=>{if(grp(i)!==g){g=grp(i);h+=`<div class="g"><span class="dm"></span>${esc(g)}${W(i)?'':' 세트'}${SD[g]?SD[g][0].map(x=>`<span class="ft">${esc(x)}</span>`).join(''):''}</div>${SD[g]?`<div class="sd">${esc(SD[g][1])}</div>`:''}`}
+ const on=sel.has(i.n);h+=`<label class="it${on?' on':''}"${ev(i.e)}><input type="checkbox" data-n="${esc(i.n)}"${on?' checked':''}><span class="ck"></span><span class="nm"><b><span class="eb${i.e?'':' n'}">${esc(i.e||'공용')}</span>${W(i)?esc(i.n):esc(i.p)}</b><small>${W(i)?esc(i.x):esc(i.n)}</small></span></label>`});
+ $('list').innerHTML=h||'<p class="empty">조건에 맞는 장비가 없습니다.</p>'}
+function need(){const a=IT.filter(i=>sel.has(i.n));$('nc').textContent=a.length;$('nempty').hidden=!!a.length;
+ $('nl').innerHTML=a.map(i=>`<li${ev(i.e)}><span><b>${i.e?`<span class="eb">${esc(i.e)}</span>`:''}${esc(lab(i))}</b><small>${W(i)?esc(i.x):esc(i.n)}</small></span><button aria-label="${esc(i.n)} 빼기" data-x="${esc(i.n)}">×</button></li>`).join('')}
+function bars(){const c=DUN.map((d,k)=>({k,d,its:IT.filter(i=>sel.has(i.n)&&i.d.includes(k))}));
+ const mx=Math.max(0,...c.map(x=>x.its.length));$('bempty').hidden=mx>0;
+ c.sort((a,b)=>b.its.length-a.its.length||a.k-b.k);
+ const z=c.filter(x=>!x.its.length);$('bars').innerHTML=mx?c.filter(x=>x.its.length).map(x=>{const n=x.its.length;return `<div class="bar${n&&n===mx?' top':''}${n?'':' zero'}"><span class="bn"><b>${esc(x.d[0])}</b><small>위기토벌 ${esc(x.d[1])}</small></span><span class="tr"><span style="width:${n/mx*100}%"></span></span><span class="bc">${n}</span>${n?`<span class="bi">${x.its.map(i=>(i.e?`<span class="eb"${ev(i.e)}>${esc(i.e)}</span>`:'')+esc(lab(i))).join(', ')}</span>`:''}</div>`}).join('')+(z.length?`<p class="empty">유효픽 없음: ${z.map(x=>esc(x.d[0])).join(', ')}</p>`:''):''}
+let db=null,uid=null,ready=false,tm=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...sel]))}catch(e){}
+ }
+function all(){list();need();bars()}
+function change(fn){prev=new Set(sel);fn();$('undo').disabled=false;all();save()}
+$('list').addEventListener('change',e=>{const n=e.target.dataset.n;if(!n)return;change(()=>e.target.checked?sel.add(n):sel.delete(n))});
+$('nl').addEventListener('click',e=>{const n=e.target.closest('button')?.dataset.x;if(n)change(()=>sel.delete(n))});
+$('allon').onclick=()=>change(()=>vis().forEach(i=>sel.add(i.n)));
+$('alloff').onclick=()=>change(()=>vis().forEach(i=>sel.delete(i.n)));
+$('clr').onclick=()=>{if(sel.size)change(()=>sel.clear())};
+$('undo').onclick=()=>{if(!prev)return;const p=sel;sel=prev;prev=p;all();save()};
+$('cp').onclick=()=>{const a=IT.filter(i=>sel.has(i.n));const c=DUN.map(d=>d[0]).map((d,k)=>[d,a.filter(i=>i.d.includes(k)).length]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]);
+ const t='[필요 장비]\n'+a.map(i=>`${lab(i)}${i.e?' '+i.e:''} (${W(i)?i.s:i.n}) - ${dn(i)}`).join('\n')+'\n\n[던전별 유효픽]\n'+c.map(x=>`${x[0]} ${x[1]}개`).join('\n');
+ navigator.clipboard.writeText(t).then(()=>{$('st').textContent='목록을 복사했습니다'}).catch(()=>{$('st').textContent='복사가 막혀 있습니다'})};
+['q','fs','fd'].forEach(id=>$(id).addEventListener('input',list));
+const chip=(box,set,k)=>$(box).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset[k];set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v));list()});
+chip('fp',fP,'p');chip('fe',fE,'e');
+all();
+
+}
+</script>
+</body>
+</html>
