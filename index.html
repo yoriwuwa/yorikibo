@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>키보 인자 도감</title>
-<meta name="claude:search" content="아주르 프로밀리아 키보 인자(옵션)를 한 페이지에 모은 도감입니다. 화력·격파·보조·회복 역할군별로 뜰 수 있는 선천·반짝 인자와 공용 인자를 1성·2성·3성 수치로 비교하고 검색할 수 있습니다. 별빛 남색 머리띠 아래 등급 색으로 구분된 카드 목록 형태의 게임 공략 위키 같은 페이지이며, 지역별 키보 파밍 루트 지도와 장비 파밍 체크 페이지로 가는 링크도 있습니다.">
+<meta name="claude:search" content="아주르 프로밀리아 키보 인자(옵션)를 한 페이지에 모은 도감입니다. 화력·격파·보조·회복 역할군별로 뜰 수 있는 선천·반짝 인자와 공용 인자를 1성·2성·3성 수치로 비교하고 검색할 수 있습니다. 별빛 남색 머리띠 아래 등급 색으로 구분된 카드 목록 형태의 게임 공략 위키 같은 페이지이며, 왼쪽 메뉴에서 인자 도감, 지역별 키보 파밍 루트 지도, 장비 유효 체크(장비 던전 유효픽 계산)로 옮겨 다닙니다.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23aeeaff'/%3E%3Cstop offset='.5' stop-color='%233f74ff'/%3E%3Cstop offset='1' stop-color='%231a2490'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8 4h16l6 8.5L16 29 2 12.5z' fill='url(%23g)'/%3E%3Cpath d='M2 12.5h28M8 4l4 8.5L16 29l4-16.5L24 4M12 12.5 16 4l4 8.5' fill='none' stroke='%23e6f7ff' stroke-opacity='.75' stroke-width='1'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -49,6 +49,30 @@ h1,h2{font-family:"Gowun Batang",serif;letter-spacing:-.02em;line-height:1.1;mar
 <div class="tiers" id="tiers"></div>
 </div>
 </header>
+
+<style>
+.shell{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:start}
+.side{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:6px;padding:18px 12px 18px max(2vw,12px);border-right:1px solid var(--line);min-height:calc(100vh - 0px)}
+.side b{font:700 13px "Noto Sans KR",sans-serif;color:var(--mute);padding:0 10px 4px}
+.nv{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:1px solid transparent;border-radius:12px;background:none;color:var(--ink);font:500 16px "Noto Sans KR",sans-serif;cursor:pointer;text-align:left}
+.nv:hover{background:var(--card);border-color:var(--line)}
+.nv i{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;background:linear-gradient(135deg,var(--g1),var(--g2));flex:none}
+.nv[aria-current=page]{background:linear-gradient(145deg,#2f6fed,#1a2f9e);color:#fff;border-color:#6f9bff;box-shadow:inset 0 1px 0 #ffffff55,0 2px 8px #2f6fed40}
+.nv[aria-current=page] i{background:#fff}
+.nv:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+.pane{min-width:0}
+[hidden]{display:none!important}
+#gearv iframe{display:block;width:100%;height:calc(100vh - 20px);border:0;background:transparent}
+@media(max-width:800px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;flex-direction:row;min-height:0;border-right:0;border-bottom:1px solid var(--line);padding:10px 16px;overflow-x:auto}.side b{display:none}.nv{flex:1 0 auto;justify-content:center;font-size:15px}}
+</style>
+<div class="shell">
+<aside class="side" aria-label="메뉴">
+<b>메뉴</b>
+<button class="nv" data-v="codex"><i></i>인자 도감</button>
+<button class="nv" data-v="route"><i></i>파밍 루트</button>
+<button class="nv" data-v="gear"><i></i>장비 유효 체크</button>
+</aside>
+<div class="pane">
 
 <style>
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -144,6 +168,8 @@ main .wrap{padding-block:20px 40px}
 .mt th:first-child,.mt td:first-child{text-align:left}
 .mt td.y{color:var(--sup);font-weight:700}
 </style>
+<section id="gearv" hidden><iframe id="gf" title="장비 유효 체크" loading="lazy"></iframe></section>
+
 <section class="ref">
 <div class="wrap">
 <div>
@@ -164,6 +190,9 @@ main .wrap{padding-block:20px 40px}
 </div>
 </div>
 </section>
+
+</div>
+</div>
 
 <script>
 {
@@ -269,7 +298,7 @@ const ROUTES=[
 const TABS=[['all','전체',''],['common','공용','--g1'],['fire','화력','--fire'],['break','격파','--brk'],['support','보조','--sup'],['heal','회복','--heal'],['shine','반짝','--g3'],['unique','키보 고유',''],['route','파밍 루트','--heal'],['minus','회색·미확인','--gray']];
 const G=[['1성','--g1'],['2성','--g2'],['3성','--g3']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tab='all',grade=2,q='';
+let tab='all',grade=2,q='',view='codex',last='all';
 try{grade=+(localStorage.getItem('kibo-grade')??2)}catch(e){}
 const roleChip=r=>`<span class="rl" style="--c:var(${R[RN[r]][1]})">${esc(r)}</span>`;
 const vals=(a)=>`<div class="v3">${a.map((v,i)=>`<div class="v${i===grade?' on':''}" style="--gc:var(${G[i][1]})"><b>${G[i][0]}</b>${esc(v)}</div>`).join('')}</div>`;
@@ -304,11 +333,11 @@ out.innerHTML=h||`<p class="empty">“${esc(q)}”에 맞는 인자가 없어요
 document.getElementById('cnt').textContent=n+'개';
 document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
 document.querySelectorAll('.g').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===grade));}
-document.getElementById('tabs').innerHTML=TABS.map(t=>`<button class="tab" data-t="${t[0]}" style="${t[2]?`--c:var(${t[2]})`:''}">${t[2]?'<i></i>':''}${t[1]}</button>`).join('')+'<a class="tab" href="gear.html" style="text-decoration:none">장비 파밍 →</a>';
+document.getElementById('tabs').innerHTML=TABS.filter(t=>t[0]!=='route').map(t=>`<button class="tab" data-t="${t[0]}" style="${t[2]?`--c:var(${t[2]})`:''}">${t[2]?'<i></i>':''}${t[1]}</button>`).join('');
 document.getElementById('gs').innerHTML=G.map((g,i)=>`<button class="g" data-g="${i}" style="--gc:var(${g[1]})">${g[0]}</button>`).join('');
 document.getElementById('tiers').innerHTML=[['공용',COMMON.length],['선천',INNATE.length],['반짝',SHINE.length],['고유',UNIQUE.length]].map(t=>`<div class="tier"><b>${t[1]}</b><span>${t[0]}</span></div>`).join('');
 document.getElementById('mt').innerHTML='<tr><th>인자</th><th>화력</th><th>격파</th><th>보조</th><th>회복</th></tr>'+SHINE.map(r=>`<tr><td>${esc(r[0])}</td>${['화력','격파','보조','회복'].map(x=>r[3].includes(x)?'<td class="y">●</td>':'<td></td>').join('')}</tr>`).join('');
-document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b||!b.dataset.t)return;tab=b.dataset.t;location.hash=tab==='all'?'':tab;render()});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.t;last=tab;location.hash=tab==='all'?'':tab;render()});
 document.getElementById('gs').addEventListener('click',e=>{const b=e.target.closest('.g');if(!b)return;grade=+b.dataset.g;try{localStorage.setItem('kibo-grade',grade)}catch(err){}render()});
 document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 const lb=document.getElementById('lb'),lbS=document.getElementById('lbS');
@@ -316,7 +345,12 @@ document.getElementById('out').addEventListener('click',e=>{const b=e.target.clo
 document.getElementById('lbX').addEventListener('click',()=>lb.hidden=true);
 document.getElementById('lbZ').addEventListener('click',e=>{const big=lbS.classList.toggle('big');e.currentTarget.textContent=big?'맞춤':'확대'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true});
-const fromHash=()=>{const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'all';render()};
+const show=()=>{const g=view==='gear';document.querySelector('.bar').hidden=g;document.querySelector('main').hidden=g;document.querySelector('.ref').hidden=view!=='codex';document.getElementById('tabs').hidden=view!=='codex';document.getElementById('gs').hidden=view!=='codex';document.getElementById('gearv').hidden=!g;
+if(g){const f=document.getElementById('gf');if(!f.src){f.addEventListener('load',()=>{try{const d=f.contentDocument.documentElement;const fit=()=>{f.style.height=d.scrollHeight+'px'};new ResizeObserver(fit).observe(f.contentDocument.body);fit()}catch(err){}});f.src='gear.html#embed'}}
+document.querySelectorAll('.nv').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+document.getElementById('q').placeholder=view==='route'?'지역 이름 검색':'인자 이름이나 효과 검색 (예: 치확, 초강, 비범)'};
+const fromHash=()=>{const h=location.hash.slice(1);if(h==='gear'){view='gear'}else{tab=TABS.some(t=>t[0]===h)?h:'all';view=tab==='route'?'route':'codex';if(view==='codex')last=tab}show();if(view!=='gear')render()};
+document.querySelector('.side').addEventListener('click',e=>{const b=e.target.closest('.nv');if(!b)return;const v=b.dataset.v;const h=v==='gear'?'gear':v==='route'?'route':(last==='all'?'':last);if(location.hash.slice(1)===h){fromHash()}else{location.hash=h;if(!h)fromHash()}window.scrollTo(0,document.querySelector('.top').offsetHeight)});
 window.addEventListener('hashchange',fromHash);
 const sky=document.getElementById('sky');
 const drawSky=()=>{const W=sky.clientWidth,H=sky.clientHeight;let s=7,st='';const rnd=()=>(s=s*16807%2147483647)/2147483647;

@@ -87,7 +87,9 @@ section{background:var(--panel);border:1px solid var(--line);border-radius:14px;
 #st{font-size:13px;color:var(--mute);margin-top:8px}
 .foot{color:var(--mute);font-size:13px;margin-top:18px;line-height:1.6}
 @media(prefers-reduced-motion:reduce){.tr span{transition:none}}
+html.embed header{display:none}html.embed body{background:transparent}html.embed main{padding-top:16px}html.embed #need{position:static}
 </style>
+<script>if(location.hash==='#embed'||window.self!==window.top)document.documentElement.classList.add('embed')</script>
 </head>
 <body>
 <header>
